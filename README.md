@@ -88,11 +88,21 @@ To give an admin a new password: `pnpm db:seed -- --reset someone@example.com`.
 
 1. Put the Afribase pooled connection string (with `?sslmode=verify-full`) into `DATABASE_URL`. The database is already migrated and seeded; `pnpm db:deploy` in the build step is a no-op until a new migration is added.
 2. Create a Web Service from this repository:
-   - Build command: `pnpm install --frozen-lockfile && pnpm db:deploy && pnpm build`
+   - Build command: `pnpm install --frozen-lockfile && pnpm build` (run `pnpm db:apply` separately when there are new migrations)
    - Start command: `pnpm start` (Next.js reads Render's `PORT`)
 3. Add every variable from `.env.example`.
 4. To add an admin later, put their email in `SEED_ADMIN_EMAILS` and run `pnpm db:seed` from the service Shell (or locally against the same `DATABASE_URL`). Run `node prisma/seed.ts --reset <email>` to reset a password.
 5. Set `VITE_API_URL` on the frontend project to the service URL.
+
+## Migrations on Afribase
+
+Afribase's pooled connection does not work with Prisma's migration engine (prepared statements) and its default search path starts with the `auth` schema. Apply migrations with:
+
+```
+pnpm db:apply
+```
+
+It applies pending folders in `prisma/migrations` in a transaction pinned to the `public` schema and records them in `_prisma_migrations`, so Prisma sees them as applied. Keep `pnpm db:deploy` out of the Render build command.
 
 ## Vendor portal
 
