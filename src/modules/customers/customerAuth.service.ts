@@ -11,6 +11,8 @@ import { toCustomerDto } from '@/modules/customers/customer.mapper';
 import {
   customerForgotSchema,
   customerLoginSchema,
+  customerPasswordSchema,
+  customerProfileSchema,
   customerRegisterSchema,
   customerResetSchema,
 } from '@/modules/customers/customer.schema';
@@ -73,6 +75,32 @@ export const customerAuthService = {
     if (!payload) return null;
     const customer = await customersRepository.findById(payload.sub);
     return customer && customer.tokenVersion === payload.ver ? customer : null;
+  },
+
+  async updateProfile(customer: Customer, input: unknown) {
+    const data = parseWith(customerProfileSchema, input, 'Check your details.');
+    try {
+      const updated = await customersRepository.update(customer.id, {
+        ...data,
+        ...(data.phone ? { phoneKey: phoneKey(data.phone) } : {}),
+      });
+      return { customer: toCustomerDto(updated) };
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictError('Another account already uses this phone number or email.');
+      throw error;
+    }
+  },
+
+  async changePassword(customer: Customer, input: unknown) {
+    const { currentPassword, newPassword } = parseWith(customerPasswordSchema, input, 'Choose a stronger password.');
+    if (!verifyPassword(currentPassword, customer.passwordHash)) {
+      throw new ValidationError('Your current password is incorrect.', [{ path: 'currentPassword', message: 'Incorrect password.' }]);
+    }
+    const updated = await customersRepository.update(customer.id, {
+      passwordHash: hashPassword(newPassword),
+      tokenVersion: { increment: 1 },
+    });
+    return sessionFor(updated);
   },
 
   async forgot(input: unknown, clientIp: string) {

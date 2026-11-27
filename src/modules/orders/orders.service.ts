@@ -13,8 +13,10 @@ import type { VendorOverview } from '@/modules/orders/order.types';
 import { ordersRepository } from '@/modules/orders/orders.repository';
 import { slugSchema } from '@/modules/vendors/vendor.schema';
 import { vendorsRepository } from '@/modules/vendors/vendors.repository';
+import { phoneKey } from '@/modules/waitlist/waitlist.mapper';
 
-const placeLimiter = createRateLimiter(10 * 60 * 1000, 6);
+const placeLimiter = createRateLimiter(10 * 60 * 1000, 30);
+const phoneLimiter = createRateLimiter(10 * 60 * 1000, 5);
 const cancelLimiter = createRateLimiter(10 * 60 * 1000, 10);
 const HISTORY_LIMIT = 100;
 const ACTIVE_LIMIT = 200;
@@ -29,6 +31,7 @@ export const ordersService = {
     const data = parseWith(createOrderSchema, input, 'Check your order details.');
     if (data.website) return { order: null };
     placeLimiter.enforce(clientIp);
+    phoneLimiter.enforce(phoneKey(data.customerPhone));
 
     const vendor = await vendorsRepository.findPublicWithMenu(slug);
     if (!vendor) throw new NotFoundError('This vendor is not on CHOP yet.');

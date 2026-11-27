@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { customerAddressSchema, customerRegisterSchema } from '@/modules/customers/customer.schema';
+import {
+  customerAddressSchema,
+  customerAddressUpdateSchema,
+  customerProfileSchema,
+  customerRegisterSchema,
+} from '@/modules/customers/customer.schema';
 import {
   issueCustomerReset,
   issueCustomerSession,
@@ -51,6 +56,20 @@ describe('customer validation', () => {
     const address = { label: 'Hostel', area: 'ijagun', street: 'TASUED road', landmark: 'Main gate' };
     expect(customerAddressSchema.safeParse(address).success).toBe(true);
     expect(customerAddressSchema.safeParse({ ...address, area: 'lagos' }).success).toBe(false);
+  });
+});
+
+describe('customer updates', () => {
+  it('only changes the address fields that were sent', () => {
+    expect(customerAddressUpdateSchema.parse({ isDefault: true })).toEqual({ isDefault: true });
+    expect(customerAddressUpdateSchema.parse({ building: '' })).toEqual({ building: null });
+    expect(customerAddressUpdateSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('validates profile changes', () => {
+    expect(customerProfileSchema.parse({ email: '' })).toEqual({ email: null });
+    expect(customerProfileSchema.safeParse({ phone: '12' }).success).toBe(false);
+    expect(customerProfileSchema.parse({ preferredArea: 'ijagun' })).toEqual({ preferredArea: 'ijagun' });
   });
 });
 

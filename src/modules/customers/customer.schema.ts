@@ -56,4 +56,41 @@ export const customerAddressSchema = z.object({
   isDefault: z.boolean().default(false),
 });
 
+export const customerProfileSchema = z
+  .object({
+    fullName: z.string().trim().min(2, 'Enter your full name.').max(80),
+    email: z
+      .union([z.email('Enter a valid email address.').max(254), z.literal('')])
+      .transform((value) => (value ? value.trim().toLowerCase() : null)),
+    phone,
+    preferredArea: z.enum(MARKETPLACE_AREAS),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, 'Nothing to update.');
+
+export const customerPasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password.').max(200),
+  newPassword: password,
+});
+
+const clearableText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => value || null);
+
+export const customerAddressUpdateSchema = z
+  .object({
+    label: z.string().trim().min(1, 'Give this address a label.').max(40),
+    area: z.enum(MARKETPLACE_AREAS),
+    street: z.string().trim().min(2, 'Enter the street or area.').max(160),
+    building: clearableText(120),
+    landmark: z.string().trim().min(2, 'Enter a landmark.').max(160),
+    directions: clearableText(300),
+    isDefault: z.boolean(),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, 'Nothing to update.');
+
 export const customerIdSchema = z.string().trim().min(1).max(64);

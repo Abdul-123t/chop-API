@@ -42,6 +42,19 @@ export const customersRepository = {
     });
   },
 
+  findAddress(customerId: string, id: string): Promise<CustomerAddress | null> {
+    return getDb().customerAddress.findFirst({ where: { id, customerId } });
+  },
+
+  async updateAddress(customerId: string, id: string, data: Prisma.CustomerAddressUpdateInput): Promise<CustomerAddress> {
+    return getDb().$transaction(async (tx) => {
+      if (data.isDefault === true) {
+        await tx.customerAddress.updateMany({ where: { customerId, NOT: { id } }, data: { isDefault: false } });
+      }
+      return tx.customerAddress.update({ where: { id }, data });
+    });
+  },
+
   async deleteAddress(customerId: string, id: string): Promise<boolean> {
     const result = await getDb().customerAddress.deleteMany({ where: { id, customerId } });
     return result.count > 0;

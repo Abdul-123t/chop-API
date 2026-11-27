@@ -1,6 +1,7 @@
 import type { FulfilmentType, OrderStatus } from '@/generated/prisma/client';
 
 export interface OrderLineDto {
+  menuItemId: string | null;
   name: string;
   price: number;
   quantity: number;

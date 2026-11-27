@@ -6,7 +6,7 @@ import type { CustomerOrderDto, OrderLineDto, PublicOrderDto, VendorOrderDto } f
 export type OrderWithItems = Order & { items: OrderItem[] };
 
 function toLine(item: OrderItem): OrderLineDto {
-  return { name: item.name, price: item.price, quantity: item.quantity, lineTotal: item.lineTotal };
+  return { menuItemId: item.menuItemId, name: item.name, price: item.price, quantity: item.quantity, lineTotal: item.lineTotal };
 }
 
 export function toVendorOrder(order: OrderWithItems): VendorOrderDto {
