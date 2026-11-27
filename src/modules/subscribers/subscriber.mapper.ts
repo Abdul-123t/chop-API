@@ -1,7 +1,8 @@
-import type { VendorProfile, WaitlistEntry } from '@/generated/prisma/client';
+import type { Vendor, VendorProfile, WaitlistEntry } from '@/generated/prisma/client';
+import { toAccountSummary } from '@/modules/vendors/vendor.mapper';
 import type { Subscriber, VendorDetails } from '@/modules/subscribers/subscriber.types';
 
-export type EntryWithVendor = WaitlistEntry & { vendor: VendorProfile | null };
+export type EntryWithVendor = WaitlistEntry & { vendor: VendorProfile | null; account?: Vendor | null };
 
 function vendorDetails(vendor: VendorProfile): VendorDetails {
   return {
@@ -36,5 +37,6 @@ export function toSubscriber(entry: EntryWithVendor, unsubscribed: ReadonlySet<s
     reviewedAt: entry.reviewedAt?.toISOString() ?? '',
     subscribed: !email || !unsubscribed.has(email.toLowerCase()),
     vendor: entry.vendor ? vendorDetails(entry.vendor) : null,
+    account: entry.account ? toAccountSummary(entry.account) : null,
   };
 }

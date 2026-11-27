@@ -1,3 +1,5 @@
+import type { VendorAccountSummary } from '@/modules/vendors/vendor.types';
+
 export type SubscriberType = 'customer' | 'vendor';
 
 export type SubscriberStatus = 'REGISTERED' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
@@ -31,6 +33,7 @@ export interface Subscriber {
   reviewedAt: string;
   subscribed: boolean;
   vendor: VendorDetails | null;
+  account: VendorAccountSummary | null;
 }
 
 export interface SubscriberStats {

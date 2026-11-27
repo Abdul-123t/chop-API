@@ -1,0 +1,17 @@
+import { ok } from '@/lib/http/responses';
+import { apiRoute, preflight } from '@/lib/http/route';
+import { requireAdmin } from '@/modules/auth/requireAdmin';
+import { vendorProvisioning } from '@/modules/vendors/vendor.provision';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type Context = { params: Promise<{ id: string }> };
+
+export const POST = apiRoute<Context>(async (request, { params }) => {
+  await requireAdmin(request);
+  const { id } = await params;
+  return ok(await vendorProvisioning.emailLink(id));
+});
+
+export const OPTIONS = preflight;

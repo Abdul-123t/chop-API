@@ -62,6 +62,10 @@ Copy `.env.example` to `.env.local` and fill it in:
 - `ALLOWED_ORIGINS`: comma-separated origins allowed to call the API (defaults to `FRONTEND_URL`).
 - `BREVO_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`, `EMAIL_REPLY_TO`: email sending. The from address must be a verified sender in Brevo. Without these, signups still save but no email is sent.
 - `ADMIN_NOTIFY_EMAIL`: comma-separated inboxes notified for every new signup. Entries that are not email addresses are ignored.
+- `VENDOR_PATH`: the vendor portal route on the frontend (default `/vendor`), used in setup and order emails.
+- `STORAGE_URL`: Afribase storage endpoint, for example `https://YOUR_PROJECT.afribase.dev/storage/v1`. Needed for vendor photo uploads.
+- `STORAGE_SERVICE_KEY`: the Afribase `service_role` key. Server only, never put it in the frontend.
+- `STORAGE_BUCKET`: public bucket for vendor photos (default `vendor-media`).
 
 ## Local setup
 
@@ -89,6 +93,13 @@ To give an admin a new password: `pnpm db:seed -- --reset someone@example.com`.
 3. Add every variable from `.env.example`.
 4. To add an admin later, put their email in `SEED_ADMIN_EMAILS` and run `pnpm db:seed` from the service Shell (or locally against the same `DATABASE_URL`). Run `node prisma/seed.ts --reset <email>` to reset a password.
 5. Set `VITE_API_URL` on the frontend project to the service URL.
+
+## Vendor portal
+
+- An admin approves a vendor application, then clicks Create vendor account in the entry panel. That gives a 7-day setup link to email or send on WhatsApp.
+- Vendors sign in at `/vendor` with their email or WhatsApp number, manage their menu, photos, hours and ordering settings, and go live once the checklist is done.
+- Customers browse `/vendors` and `/v/<slug>`, order without an account, and track at `/order/<id>`. Prices are always recalculated on the server. Payment happens directly between customer and vendor.
+- New orders reach the vendor instantly over `/api/vendor/events`, plus an email if the vendor has one.
 
 ## Notes
 

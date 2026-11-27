@@ -18,6 +18,7 @@ const make = (overrides: Partial<Subscriber>): Subscriber => ({
   reviewedAt: '',
   subscribed: true,
   vendor: null,
+  account: null,
   ...overrides,
 });
 

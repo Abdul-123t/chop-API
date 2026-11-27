@@ -37,6 +37,7 @@ model WaitlistEntry {
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
   vendor     VendorProfile?
+  account    Vendor?
 
   @@unique([type, phoneKey])
   @@index([email])
@@ -88,4 +89,130 @@ model AdminUser {
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+}
+
+enum FulfilmentType {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+model Vendor {
+  id              String         @id @default(cuid())
+  entryId         String?        @unique
+  entry           WaitlistEntry? @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  slug            String         @unique
+  businessName    String
+  ownerName       String
+  phone           String
+  phoneKey        String         @unique
+  email           String?        @unique
+  category        String
+  tagline         String?
+  description     String?
+  area            String
+  address         String?
+  locations       String[]
+  socialLink      String?
+  logoUrl         String?
+  coverUrl        String?
+  hours           Json
+  offersDelivery  Boolean        @default(false)
+  offersPickup    Boolean        @default(true)
+  deliveryFee     Int            @default(0)
+  minimumOrder    Int            @default(0)
+  prepTimeMinutes Int            @default(30)
+  paymentNote     String?
+  acceptingOrders Boolean        @default(false)
+  published       Boolean        @default(false)
+  suspended       Boolean        @default(false)
+  passwordHash    String?
+  tokenVersion    Int            @default(0)
+  lastLoginAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  categories      MenuCategory[]
+  items           MenuItem[]
+  orders          Order[]
+}
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  vendorId  String
+  vendor    Vendor     @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int        @default(0)
+  createdAt DateTime   @default(now())
+  items     MenuItem[]
+
+  @@index([vendorId])
+}
+
+model MenuItem {
+  id          String        @id @default(cuid())
+  vendorId    String
+  vendor      Vendor        @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  categoryId  String?
+  category    MenuCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name        String
+  description String?
+  price       Int
+  imageUrl    String?
+  available   Boolean       @default(true)
+  position    Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  orderItems  OrderItem[]
+
+  @@index([vendorId])
+}
+
+model Order {
+  id              String         @id @default(cuid())
+  code            String         @unique
+  vendorId        String
+  vendor          Vendor         @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  fulfilment      FulfilmentType
+  address         String?
+  note            String?
+  status          OrderStatus    @default(PENDING)
+  subtotal        Int
+  deliveryFee     Int
+  total           Int
+  prepTimeMinutes Int?
+  reason          String?
+  acceptedAt      DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  items           OrderItem[]
+
+  @@index([vendorId, createdAt])
+  @@index([vendorId, status])
+}
+
+model OrderItem {
+  id         String    @id @default(cuid())
+  orderId    String
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId String?
+  menuItem   MenuItem? @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  name       String
+  price      Int
+  quantity   Int
+  lineTotal  Int
+
+  @@index([orderId])
 }

@@ -1,9 +1,11 @@
-import { formatSse } from '@/lib/realtime/events';
+import { formatSse, isAdminEvent, type AdminEvent } from '@/lib/realtime/events';
 import { getRealtimeHub } from '@/lib/realtime/hub';
 
 const HEARTBEAT_MS = 25_000;
 
-export function createAdminEventStream(signal: AbortSignal): Response {
+type EventFilter = (event: AdminEvent) => boolean;
+
+export function createEventStream(signal: AbortSignal, filter: EventFilter): Response {
   const encoder = new TextEncoder();
   let cleanup: () => void = () => {};
 
@@ -17,7 +19,9 @@ export function createAdminEventStream(signal: AbortSignal): Response {
         }
       };
 
-      const unsubscribe = getRealtimeHub().subscribe((event) => send(formatSse(event)));
+      const unsubscribe = getRealtimeHub().subscribe((event) => {
+        if (filter(event)) send(formatSse(event));
+      });
       const heartbeat = setInterval(() => send(': ping\n\n'), HEARTBEAT_MS);
 
       cleanup = () => {
@@ -49,4 +53,8 @@ export function createAdminEventStream(signal: AbortSignal): Response {
       'X-Accel-Buffering': 'no',
     },
   });
+}
+
+export function createAdminEventStream(signal: AbortSignal): Response {
+  return createEventStream(signal, isAdminEvent);
 }

@@ -28,6 +28,14 @@ const envSchema = z.object({
   EMAIL_FROM_NAME: z.string().trim().min(1).default('CHOP'),
   EMAIL_REPLY_TO: optionalEmail,
   ADMIN_NOTIFY_EMAIL: optionalString,
+  STORAGE_URL: optionalString.pipe(z.url().optional()),
+  STORAGE_SERVICE_KEY: optionalString,
+  STORAGE_BUCKET: z.string().trim().min(1).default('vendor-media'),
+  VENDOR_PATH: z
+    .string()
+    .trim()
+    .regex(/^\/[A-Za-z0-9/_-]*$/)
+    .default('/vendor'),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -1,9 +1,14 @@
 import { getDb } from '@/lib/db/client';
-import { ADMIN_EVENTS_CHANNEL, createEvent, type AdminEventType } from '@/lib/realtime/events';
+import {
+  ADMIN_EVENTS_CHANNEL,
+  createEvent,
+  type AdminEvent,
+  type AdminEventType,
+  type VendorEventType,
+} from '@/lib/realtime/events';
 import { getRealtimeHub } from '@/lib/realtime/hub';
 
-export async function publishAdminEvent(type: AdminEventType, id?: string): Promise<void> {
-  const event = createEvent(type, id);
+async function publish(event: AdminEvent): Promise<void> {
   try {
     getRealtimeHub().emitLocal(event);
     const payload = JSON.stringify(event);
@@ -13,4 +18,14 @@ export async function publishAdminEvent(type: AdminEventType, id?: string): Prom
   }
 }
 
+export async function publishAdminEvent(type: AdminEventType, id?: string): Promise<void> {
+  await publish(createEvent(type, id));
+}
+
+export async function publishVendorEvent(vendorId: string, type: VendorEventType, id?: string): Promise<void> {
+  await publish(createEvent(type, id, vendorId));
+}
+
 export type PublishAdminEvent = typeof publishAdminEvent;
+
+export type PublishVendorEvent = typeof publishVendorEvent;
