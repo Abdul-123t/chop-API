@@ -4,7 +4,7 @@ import { publishVendorEvent } from '@/lib/realtime/publish';
 import { createRateLimiter } from '@/lib/security/rateLimit';
 import { parseWith } from '@/lib/validation';
 import { startOfLagosDay } from '@/modules/orders/order.clock';
-import { toPublicOrder, toVendorOrder } from '@/modules/orders/order.mapper';
+import { toCustomerOrder, toPublicOrder, toVendorOrder } from '@/modules/orders/order.mapper';
 import { notifyCustomerOfUpdate, notifyVendorOfOrder } from '@/modules/orders/order.notifications';
 import { priceOrder } from '@/modules/orders/order.pricing';
 import { createOrderSchema, orderIdSchema, orderScopeSchema, statusUpdateSchema } from '@/modules/orders/order.schema';
@@ -24,7 +24,7 @@ function orderId(value: string): string {
 }
 
 export const ordersService = {
-  async place(slugInput: string, input: unknown, clientIp: string) {
+  async place(slugInput: string, input: unknown, clientIp: string, customerId: string | null = null) {
     const slug = parseWith(slugSchema, slugInput, 'Vendor not found.');
     const data = parseWith(createOrderSchema, input, 'Check your order details.');
     if (data.website) return { order: null };
@@ -37,6 +37,7 @@ export const ordersService = {
     const priced = priceOrder(vendor, vendor.items, data.items, data.fulfilment);
     const order = await ordersRepository.create({
       vendorId: vendor.id,
+      customerId,
       customerName: data.customerName,
       customerPhone: data.customerPhone,
       customerEmail: data.customerEmail,
@@ -85,6 +86,11 @@ export const ordersService = {
     await publishVendorEvent(vendor.id, 'order.updated', updated.id);
     await notifyCustomerOfUpdate(updated, vendor);
     return toVendorOrder(updated);
+  },
+
+  async listForCustomer(customerId: string) {
+    const orders = await ordersRepository.listForCustomer(customerId, HISTORY_LIMIT);
+    return orders.map((order) => toCustomerOrder(order, order.vendor));
   },
 
   async track(idInput: string) {

@@ -98,6 +98,7 @@ export const menuService = {
       categoryId,
       available: data.available ?? true,
       imageUrl: data.imageUrl ?? null,
+      foodType: data.foodType ?? null,
       position: data.position ?? (await menuRepository.nextItemPosition(vendor.id, categoryId)),
     });
     await changed(vendor, item.id);

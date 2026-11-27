@@ -70,6 +70,7 @@ function toPublicItem(item: MenuItem): PublicMenuItem {
     description: item.description ?? '',
     price: item.price,
     imageUrl: item.imageUrl ?? '',
+    foodType: item.foodType,
     available: item.available,
   };
 }

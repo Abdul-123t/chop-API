@@ -99,6 +99,7 @@ describe('vendor profile', () => {
       description: null,
       price: 100,
       imageUrl: null,
+      foodType: null,
       available: true,
       position: 0,
       createdAt: now,

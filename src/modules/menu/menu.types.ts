@@ -11,6 +11,7 @@ export interface MenuItemDto {
   description: string;
   price: number;
   imageUrl: string;
+  foodType: string | null;
   available: boolean;
   position: number;
 }

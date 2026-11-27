@@ -38,6 +38,15 @@ export const ordersRepository = {
     return getDb().order.findFirst({ where: { id, vendorId }, include: WITH_ITEMS });
   },
 
+  listForCustomer(customerId: string, take: number) {
+    return getDb().order.findMany({
+      where: { customerId },
+      include: { ...WITH_ITEMS, vendor: true },
+      orderBy: { createdAt: 'desc' },
+      take,
+    });
+  },
+
   findWithVendor(id: string) {
     return getDb().order.findUnique({ where: { id }, include: { ...WITH_ITEMS, vendor: true } });
   },

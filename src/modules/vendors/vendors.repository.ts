@@ -59,6 +59,17 @@ export const vendorsRepository = {
     return getDb().vendor.findMany({ where: PUBLIC_WHERE, orderBy: [{ acceptingOrders: 'desc' }, { updatedAt: 'desc' }] });
   },
 
+  listPublicWithMenus() {
+    return getDb().vendor.findMany({
+      where: PUBLIC_WHERE,
+      orderBy: [{ acceptingOrders: 'desc' }, { updatedAt: 'desc' }],
+      include: {
+        categories: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
+        items: { orderBy: [{ position: 'asc' }, { createdAt: 'asc' }] },
+      },
+    });
+  },
+
   async findPublicWithMenu(slug: string) {
     const vendor = await getDb().vendor.findFirst({
       where: { ...PUBLIC_WHERE, slug },

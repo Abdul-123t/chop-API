@@ -53,6 +53,12 @@ export interface PublicOrderDto {
   };
 }
 
+export interface CustomerOrderDto extends PublicOrderDto {
+  customerPhone: string;
+  address: string;
+  note: string;
+}
+
 export interface VendorOverview {
   today: { orders: number; sales: number };
   week: { orders: number; sales: number };

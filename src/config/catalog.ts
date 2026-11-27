@@ -37,3 +37,21 @@ export const DELIVERY_OPTIONS = ['Yes', 'No', 'Sometimes'] as const;
 export const OPERATING_MODELS = ['Physical location', 'Online', 'Both'] as const;
 
 export const FULFILMENT_OPTIONS = ['Pickup', 'Delivery'] as const;
+
+export const MARKETPLACE_FOOD_TYPES = [
+  'local-ijebu-favourites',
+  'rice-one-pot',
+  'swallow-soups',
+  'grills-asun-bbq',
+  'street-food-quick-bites',
+  'shawarma-burgers-fast-food',
+  'breakfast-brunch',
+  'snacks-bakery',
+  'drinks-refreshments',
+  'family-sharing-meals',
+  'healthy-special-meals',
+] as const;
+
+export const MARKETPLACE_AREAS = ['ijebu-ode', 'ijagun'] as const;
+
+export type MarketplaceArea = (typeof MARKETPLACE_AREAS)[number];

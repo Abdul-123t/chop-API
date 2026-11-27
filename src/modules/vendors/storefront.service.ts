@@ -1,6 +1,8 @@
 import { NotFoundError } from '@/lib/errors';
 import { parseWith } from '@/lib/validation';
+import { serviceAreas } from '@/modules/vendors/vendor.areas';
 import { toPublicSummary, toPublicVendor } from '@/modules/vendors/vendor.mapper';
+import type { MarketplaceVendor } from '@/modules/vendors/vendor.types';
 import { slugSchema } from '@/modules/vendors/vendor.schema';
 import { vendorsRepository } from '@/modules/vendors/vendors.repository';
 
@@ -9,6 +11,15 @@ export const storefrontService = {
     const now = new Date();
     const vendors = await vendorsRepository.listPublic();
     return vendors.map((vendor) => toPublicSummary(vendor, now));
+  },
+
+  async marketplace(): Promise<MarketplaceVendor[]> {
+    const now = new Date();
+    const vendors = await vendorsRepository.listPublicWithMenus();
+    return vendors.map((vendor) => ({
+      ...toPublicVendor(vendor, vendor.categories, vendor.items, now),
+      areas: serviceAreas(vendor.area, vendor.locations),
+    }));
   },
 
   async vendor(slugInput: string) {

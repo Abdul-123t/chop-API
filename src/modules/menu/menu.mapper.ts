@@ -13,6 +13,7 @@ export function toItemDto(item: MenuItem): MenuItemDto {
     description: item.description ?? '',
     price: item.price,
     imageUrl: item.imageUrl ?? '',
+    foodType: item.foodType,
     available: item.available,
     position: item.position,
   };

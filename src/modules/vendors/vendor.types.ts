@@ -56,6 +56,7 @@ export interface PublicMenuItem {
   description: string;
   price: number;
   imageUrl: string;
+  foodType: string | null;
   available: boolean;
 }
 
@@ -77,6 +78,10 @@ export interface PublicVendor extends PublicVendorSummary {
   prepTimeMinutes: number;
   canOrder: boolean;
   menu: PublicMenuSection[];
+}
+
+export interface MarketplaceVendor extends PublicVendor {
+  areas: string[];
 }
 
 export interface VendorAccountSummary {

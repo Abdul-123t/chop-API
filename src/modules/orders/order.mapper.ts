@@ -1,7 +1,7 @@
 import type { Order, OrderItem, Vendor } from '@/generated/prisma/client';
 import type { OrderEmailData } from '@/lib/email/templates/orderEmails';
 import { nextStatuses } from '@/modules/orders/order.status';
-import type { OrderLineDto, PublicOrderDto, VendorOrderDto } from '@/modules/orders/order.types';
+import type { CustomerOrderDto, OrderLineDto, PublicOrderDto, VendorOrderDto } from '@/modules/orders/order.types';
 
 export type OrderWithItems = Order & { items: OrderItem[] };
 
@@ -57,6 +57,16 @@ export function toPublicOrder(order: OrderWithItems, vendor: Vendor): PublicOrde
       logoUrl: vendor.logoUrl ?? '',
       address: order.fulfilment === 'PICKUP' ? (vendor.address ?? '') : '',
     },
+  };
+}
+
+export function toCustomerOrder(order: OrderWithItems, vendor: Vendor): CustomerOrderDto {
+  return {
+    ...toPublicOrder(order, vendor),
+    customerName: order.customerName,
+    customerPhone: order.customerPhone,
+    address: order.address ?? '',
+    note: order.note ?? '',
   };
 }
 
