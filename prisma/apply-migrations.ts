@@ -27,6 +27,9 @@ async function main() {
   await client.connect();
 
   try {
+    await client.query(
+      `CREATE TABLE IF NOT EXISTS "${SCHEMA}"."_prisma_migrations" (id VARCHAR(36) PRIMARY KEY, checksum VARCHAR(64) NOT NULL, finished_at TIMESTAMPTZ, migration_name VARCHAR(255) NOT NULL, logs TEXT, rolled_back_at TIMESTAMPTZ, started_at TIMESTAMPTZ NOT NULL DEFAULT now(), applied_steps_count INTEGER NOT NULL DEFAULT 0)`
+    );
     const applied = await client.query<{ migration_name: string }>(
       `SELECT migration_name FROM "${SCHEMA}"."_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`
     );

@@ -19,7 +19,7 @@ export const storefrontService = {
     const vendors = await vendorsRepository.listPublicWithMenus();
     return vendors.map((vendor) => ({
       ...toPublicVendor(vendor, vendor.categories, vendor.items, now),
-      areas: serviceAreas(vendor.area, vendor.locations),
+      areas: [...new Set([...serviceAreas(vendor.area, vendor.locations), ...vendor.deliveryAreas])],
     }));
   },
 
