@@ -7,6 +7,7 @@ export const CLOSED_STATUSES: OrderStatus[] = ['COMPLETED', 'REJECTED', 'CANCELL
 export const REASON_REQUIRED: ReadonlySet<OrderStatus> = new Set(['REJECTED', 'CANCELLED']);
 
 const NEXT: Record<OrderStatus, OrderStatus[]> = {
+  AWAITING_PAYMENT: [],
   PENDING: ['ACCEPTED', 'REJECTED'],
   ACCEPTED: ['READY', 'CANCELLED'],
   READY: ['OUT_FOR_DELIVERY', 'COMPLETED', 'CANCELLED'],

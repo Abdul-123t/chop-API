@@ -1,4 +1,5 @@
 import type { MenuCategory, MenuItem } from '@/generated/prisma/client';
+import { readOptions } from '@/modules/menu/menu.options';
 import type { MenuCategoryDto, MenuItemDto } from '@/modules/menu/menu.types';
 
 export function toCategoryDto(category: MenuCategory): MenuCategoryDto {
@@ -14,6 +15,8 @@ export function toItemDto(item: MenuItem): MenuItemDto {
     price: item.price,
     imageUrl: item.imageUrl ?? '',
     foodType: item.foodType,
+    options: readOptions(item.options),
+    servingInfo: item.servingInfo ?? '',
     available: item.available,
     position: item.position,
   };

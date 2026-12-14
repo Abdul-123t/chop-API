@@ -5,9 +5,16 @@ export function toCustomerDto(customer: Customer): CustomerDto {
   return {
     id: customer.id,
     fullName: customer.fullName,
+    displayName: customer.displayName ?? customer.fullName.split(/\s+/)[0] ?? '',
+    username: customer.username ?? '',
     email: customer.email ?? '',
-    phone: customer.phone,
+    emailVerified: Boolean(customer.emailVerifiedAt),
+    phone: customer.phone ?? '',
     preferredArea: customer.preferredArea,
+    foodPreferences: customer.foodPreferences,
+    onboardingDone: customer.onboardingDone,
+    hasPassword: Boolean(customer.passwordHash),
+    googleLinked: Boolean(customer.googleId),
     createdAt: customer.createdAt.toISOString(),
   };
 }

@@ -1,4 +1,5 @@
 import type { MenuCategory, MenuItem, Vendor } from '@/generated/prisma/client';
+import { readOptions } from '@/modules/menu/menu.options';
 import { isOpenAt, parseHours } from '@/modules/vendors/vendor.hours';
 import { vendorPublicUrl } from '@/modules/vendors/vendor.links';
 import type {
@@ -39,6 +40,15 @@ export function toVendorProfile(vendor: Vendor, now = new Date()): VendorProfile
     minimumOrder: vendor.minimumOrder,
     prepTimeMinutes: vendor.prepTimeMinutes,
     paymentNote: vendor.paymentNote ?? '',
+    vendorType: vendor.vendorType ?? '',
+    deliveryAreas: vendor.deliveryAreas,
+    deliveryConditions: vendor.deliveryConditions ?? '',
+    pickupInstructions: vendor.pickupInstructions ?? '',
+    bankName: vendor.bankName ?? '',
+    accountNumber: vendor.accountNumber ?? '',
+    accountName: vendor.accountName ?? '',
+    ratingAverage: vendor.ratingAverage,
+    ratingCount: vendor.ratingCount,
     acceptingOrders: vendor.acceptingOrders,
     published: vendor.published,
     suspended: vendor.suspended,
@@ -71,6 +81,8 @@ function toPublicItem(item: MenuItem): PublicMenuItem {
     price: item.price,
     imageUrl: item.imageUrl ?? '',
     foodType: item.foodType,
+    options: readOptions(item.options),
+    servingInfo: item.servingInfo ?? '',
     available: item.available,
   };
 }
@@ -106,6 +118,12 @@ export function toPublicVendor(
     minimumOrder: vendor.minimumOrder,
     prepTimeMinutes: vendor.prepTimeMinutes,
     canOrder: vendor.acceptingOrders && (vendor.offersDelivery || vendor.offersPickup),
+    vendorType: vendor.vendorType ?? '',
+    deliveryAreas: vendor.deliveryAreas,
+    deliveryConditions: vendor.deliveryConditions ?? '',
+    pickupInstructions: vendor.pickupInstructions ?? '',
+    ratingAverage: vendor.ratingAverage,
+    ratingCount: vendor.ratingCount,
     menu: groupMenu(categories, items),
   };
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MARKETPLACE_FOOD_TYPES } from '@/config/catalog';
+import { menuOptionsSchema } from '@/modules/menu/menu.options';
 
 const name = (max: number, label: string) => z.string().trim().min(1, `${label} is required.`).max(max);
 
@@ -34,6 +35,8 @@ const itemFields = z.object({
   position: z.number().int().min(0).max(10_000),
   imageUrl: z.url().max(500).nullable(),
   foodType: z.enum(MARKETPLACE_FOOD_TYPES, 'Choose a CHOP food type.').nullable(),
+  options: menuOptionsSchema,
+  servingInfo: z.string().trim().max(120).nullable(),
 });
 
 export const itemCreateSchema = itemFields.partial({
@@ -43,6 +46,8 @@ export const itemCreateSchema = itemFields.partial({
   position: true,
   imageUrl: true,
   foodType: true,
+  options: true,
+  servingInfo: true,
 });
 
 export const itemUpdateSchema = itemFields

@@ -26,8 +26,8 @@ describe('priceOrder', () => {
       'DELIVERY'
     );
     expect(priced.lines).toEqual([
-      { menuItemId: 'rice', name: 'Jollof rice', price: 1500, quantity: 2, lineTotal: 3000 },
-      { menuItemId: 'meat', name: 'Beef', price: 700, quantity: 2, lineTotal: 1400 },
+      { menuItemId: 'rice', name: 'Jollof rice', price: 1500, quantity: 2, lineTotal: 3000, options: [] },
+      { menuItemId: 'meat', name: 'Beef', price: 700, quantity: 2, lineTotal: 1400, options: [] },
     ]);
     expect(priced).toMatchObject({ subtotal: 4400, deliveryFee: 500, total: 4900 });
   });

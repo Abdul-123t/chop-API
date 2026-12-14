@@ -18,13 +18,17 @@ export interface OrderEmailData {
   note: string;
   lines: OrderEmailLine[];
   deliveryFee: number;
+  serviceFee: number;
   total: number;
+  paymentMethod: 'PAY_ON_DELIVERY' | 'ONLINE';
+  paymentStatus: 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED';
 }
 
 function lineRows(order: OrderEmailData): Array<readonly [string, string]> {
   return [
     ...order.lines.map((line) => [`${line.quantity} × ${line.name}`, formatNaira(line.lineTotal)] as const),
     ...(order.deliveryFee > 0 ? [['Delivery', formatNaira(order.deliveryFee)] as const] : []),
+    ...(order.serviceFee > 0 ? [['Service fee', formatNaira(order.serviceFee)] as const] : []),
     ['Total', formatNaira(order.total)] as const,
   ];
 }
@@ -37,6 +41,7 @@ export function vendorNewOrderEmail(order: OrderEmailData, portalUrl: string): R
     ['Type', order.fulfilment === 'DELIVERY' ? 'Delivery' : 'Pickup'],
     ['Address', order.address],
     ['Note', order.note],
+    ['Payment', order.paymentMethod === 'ONLINE' ? (order.paymentStatus === 'PAID' ? 'Paid online' : 'Online, awaiting payment') : 'Pay on delivery or pickup'],
   ];
   const intro = 'You have a new order on CHOP. Accept or reject it quickly so the customer knows what to expect.';
   return {

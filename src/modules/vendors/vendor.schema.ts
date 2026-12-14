@@ -34,6 +34,16 @@ export const profileUpdateSchema = z
     minimumOrder: naira(1_000_000),
     prepTimeMinutes: z.number().int().min(5).max(240),
     paymentNote: optionalText(400),
+    vendorType: optionalText(60),
+    deliveryAreas: z.array(z.enum(['ijebu-ode', 'ijagun'])).max(2),
+    deliveryConditions: optionalText(300),
+    pickupInstructions: optionalText(300),
+    bankName: optionalText(80),
+    accountNumber: z
+      .union([z.string().trim().regex(/^\d{10}$/, 'Account number must be 10 digits.'), z.literal('')])
+      .optional()
+      .transform((value) => (value === undefined ? undefined : value || null)),
+    accountName: optionalText(120),
     acceptingOrders: z.boolean(),
     published: z.boolean(),
     logoUrl: z.null(),

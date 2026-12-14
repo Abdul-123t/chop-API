@@ -1,9 +1,10 @@
-import type { Vendor } from '@/generated/prisma/client';
+import type { Prisma, Vendor } from '@/generated/prisma/client';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { publishVendorEvent } from '@/lib/realtime/publish';
 import { getStorage, removeStoredUrls } from '@/lib/storage/storage';
 import { parseWith } from '@/lib/validation';
 import { toCategoryDto, toItemDto } from '@/modules/menu/menu.mapper';
+import { withIds } from '@/modules/menu/menu.options';
 import { menuRepository } from '@/modules/menu/menu.repository';
 import {
   categoryCreateSchema,
@@ -99,6 +100,8 @@ export const menuService = {
       available: data.available ?? true,
       imageUrl: data.imageUrl ?? null,
       foodType: data.foodType ?? null,
+      options: withIds(data.options ?? []) as unknown as Prisma.InputJsonValue,
+      servingInfo: data.servingInfo ?? null,
       position: data.position ?? (await menuRepository.nextItemPosition(vendor.id, categoryId)),
     });
     await changed(vendor, item.id);
@@ -110,7 +113,11 @@ export const menuService = {
     const update = parseWith(itemUpdateSchema, input, 'Check the item details.');
     await assertCategory(vendor.id, update.categoryId);
     assertOwnImage(update.imageUrl);
-    const saved = await menuRepository.updateItem(item.id, update);
+    const { options, ...rest } = update;
+    const saved = await menuRepository.updateItem(item.id, {
+      ...rest,
+      ...(options ? { options: withIds(options) as unknown as Prisma.InputJsonValue } : {}),
+    });
     if (update.imageUrl !== undefined && item.imageUrl && item.imageUrl !== update.imageUrl) {
       await removeStoredUrls([item.imageUrl]);
     }

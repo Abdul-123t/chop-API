@@ -1,7 +1,8 @@
-import type { FulfilmentType, OrderStatus } from '@/generated/prisma/client';
+import type { FulfilmentType, OrderStatus, PaymentMethod, PaymentStatus } from '@/generated/prisma/client';
 
 export interface OrderLineDto {
   menuItemId: string | null;
+  options: Array<{ option: string; choices: string[] }>;
   name: string;
   price: number;
   quantity: number;
@@ -22,7 +23,10 @@ export interface VendorOrderDto {
   items: OrderLineDto[];
   subtotal: number;
   deliveryFee: number;
+  serviceFee: number;
   total: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   prepTimeMinutes: number | null;
   reason: string;
   createdAt: string;
@@ -39,7 +43,10 @@ export interface PublicOrderDto {
   items: OrderLineDto[];
   subtotal: number;
   deliveryFee: number;
+  serviceFee: number;
   total: number;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   prepTimeMinutes: number | null;
   reason: string;
   paymentNote: string;

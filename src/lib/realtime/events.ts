@@ -9,9 +9,16 @@ export const ADMIN_EVENT_TYPES = [
   'entry.deleted',
   'preferences.updated',
   'newsletter.sent',
+  'settings.updated',
+  'orders.changed',
+  'tickets.changed',
+  'reviews.changed',
+  'payouts.changed',
+  'customers.changed',
+  'vendors.changed',
 ] as const;
 
-export const VENDOR_EVENT_TYPES = ['order.created', 'order.updated', 'menu.updated', 'vendor.updated'] as const;
+export const VENDOR_EVENT_TYPES = ['order.created', 'order.updated', 'menu.updated', 'vendor.updated', 'review.created', 'payout.updated'] as const;
 
 export const adminEventSchema = z.object({
   uid: z.string().min(1),

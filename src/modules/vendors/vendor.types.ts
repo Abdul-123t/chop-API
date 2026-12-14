@@ -1,3 +1,4 @@
+import type { MenuOption } from '@/modules/menu/menu.options';
 import type { WeekHours } from '@/modules/vendors/vendor.hours';
 
 export interface ReadinessItem {
@@ -29,6 +30,15 @@ export interface VendorProfileDto {
   minimumOrder: number;
   prepTimeMinutes: number;
   paymentNote: string;
+  vendorType: string;
+  deliveryAreas: string[];
+  deliveryConditions: string;
+  pickupInstructions: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  ratingAverage: number;
+  ratingCount: number;
   acceptingOrders: boolean;
   published: boolean;
   suspended: boolean;
@@ -57,6 +67,8 @@ export interface PublicMenuItem {
   price: number;
   imageUrl: string;
   foodType: string | null;
+  options: MenuOption[];
+  servingInfo: string;
   available: boolean;
 }
 
@@ -77,6 +89,12 @@ export interface PublicVendor extends PublicVendorSummary {
   minimumOrder: number;
   prepTimeMinutes: number;
   canOrder: boolean;
+  vendorType: string;
+  deliveryAreas: string[];
+  deliveryConditions: string;
+  pickupInstructions: string;
+  ratingAverage: number;
+  ratingCount: number;
   menu: PublicMenuSection[];
 }
 

@@ -63,7 +63,7 @@ export const ordersRepository = {
 
   async totalsSince(vendorId: string, since: Date): Promise<{ orders: number; sales: number }> {
     const result = await getDb().order.aggregate({
-      where: { vendorId, createdAt: { gte: since }, status: { notIn: ['REJECTED', 'CANCELLED'] } },
+      where: { vendorId, createdAt: { gte: since }, status: { notIn: ['REJECTED', 'CANCELLED', 'AWAITING_PAYMENT'] } },
       _count: { _all: true },
       _sum: { total: true },
     });

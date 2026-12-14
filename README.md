@@ -66,6 +66,10 @@ Copy `.env.example` to `.env.local` and fill it in:
 - `STORAGE_URL`: Afribase storage endpoint, for example `https://YOUR_PROJECT.afribase.dev/storage/v1`. Needed for vendor photo uploads.
 - `STORAGE_SERVICE_KEY`: the Afribase `service_role` key. Server only, never put it in the frontend.
 - `STORAGE_BUCKET`: public bucket for vendor photos (default `vendor-media`).
+- `FLUTTERWAVE_SECRET_KEY`: Flutterwave secret key. Leave empty to keep online payment off; customers pay on delivery.
+- `FLUTTERWAVE_WEBHOOK_HASH`: the "secret hash" set in the Flutterwave dashboard webhook settings. Point the webhook at `PUBLIC_API_URL/api/payments/flutterwave/webhook`.
+- `FLUTTERWAVE_API_URL`: defaults to `https://api.flutterwave.com/v3`.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google OAuth web client. Authorised redirect URI: `PUBLIC_API_URL/api/customer/oauth/google/callback`. Leave empty to hide Google sign-in.
 
 ## Local setup
 

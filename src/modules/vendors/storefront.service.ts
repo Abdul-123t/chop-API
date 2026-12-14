@@ -1,4 +1,5 @@
 import { NotFoundError } from '@/lib/errors';
+import { reviewsService } from '@/modules/reviews/reviews.service';
 import { parseWith } from '@/lib/validation';
 import { serviceAreas } from '@/modules/vendors/vendor.areas';
 import { toPublicSummary, toPublicVendor } from '@/modules/vendors/vendor.mapper';
@@ -27,5 +28,12 @@ export const storefrontService = {
     const vendor = await vendorsRepository.findPublicWithMenu(slug);
     if (!vendor) throw new NotFoundError('This vendor is not on CHOP yet.');
     return toPublicVendor(vendor, vendor.categories, vendor.items);
+  },
+
+  async reviews(slugInput: string) {
+    const slug = parseWith(slugSchema, slugInput, 'Vendor not found.');
+    const vendor = await vendorsRepository.findPublicWithMenu(slug);
+    if (!vendor) throw new NotFoundError('This vendor is not on CHOP yet.');
+    return reviewsService.publicForVendor(vendor.id, 20);
   },
 };

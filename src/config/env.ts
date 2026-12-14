@@ -29,6 +29,11 @@ const envSchema = z.object({
   EMAIL_REPLY_TO: optionalEmail,
   ADMIN_NOTIFY_EMAIL: optionalString,
   STORAGE_URL: optionalString.pipe(z.url().optional()),
+  FLUTTERWAVE_SECRET_KEY: optionalString,
+  FLUTTERWAVE_WEBHOOK_HASH: optionalString,
+  FLUTTERWAVE_API_URL: z.url().default('https://api.flutterwave.com/v3'),
+  GOOGLE_CLIENT_ID: optionalString,
+  GOOGLE_CLIENT_SECRET: optionalString,
   STORAGE_SERVICE_KEY: optionalString,
   STORAGE_BUCKET: z.string().trim().min(1).default('vendor-media'),
   VENDOR_PATH: z

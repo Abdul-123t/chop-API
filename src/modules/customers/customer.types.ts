@@ -1,9 +1,16 @@
 export interface CustomerDto {
   id: string;
   fullName: string;
+  displayName: string;
+  username: string;
   email: string;
+  emailVerified: boolean;
   phone: string;
   preferredArea: string;
+  foodPreferences: string[];
+  onboardingDone: boolean;
+  hasPassword: boolean;
+  googleLinked: boolean;
   createdAt: string;
 }
 

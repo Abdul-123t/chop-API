@@ -1,3 +1,5 @@
+import type { MenuOption } from '@/modules/menu/menu.options';
+
 export interface MenuCategoryDto {
   id: string;
   name: string;
@@ -12,6 +14,8 @@ export interface MenuItemDto {
   price: number;
   imageUrl: string;
   foodType: string | null;
+  options: MenuOption[];
+  servingInfo: string;
   available: boolean;
   position: number;
 }

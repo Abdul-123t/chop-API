@@ -26,3 +26,7 @@ export function errorResponse(error: unknown): Response {
     { status: 503 }
   );
 }
+
+export function redirect(location: string): Response {
+  return new Response(null, { status: 302, headers: { Location: location } });
+}

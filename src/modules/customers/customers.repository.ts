@@ -1,17 +1,32 @@
 import type { Customer, CustomerAddress, Prisma } from '@/generated/prisma/client';
 import { getDb } from '@/lib/db/client';
 import { phoneKey } from '@/modules/waitlist/waitlist.mapper';
+import { USERNAME_PATTERN } from '@/modules/customers/customer.schema';
 
 export const customersRepository = {
   findById(id: string): Promise<Customer | null> {
     return getDb().customer.findUnique({ where: { id } });
   },
 
+  findByEmail(email: string): Promise<Customer | null> {
+    return getDb().customer.findUnique({ where: { email: email.trim().toLowerCase() } });
+  },
+
+  findByGoogleId(googleId: string): Promise<Customer | null> {
+    return getDb().customer.findUnique({ where: { googleId } });
+  },
+
   findByIdentifier(identifier: string): Promise<Customer | null> {
-    const value = identifier.trim().toLowerCase();
+    const value = identifier.trim().toLowerCase().replace(/^@/, '');
     if (value.includes('@')) return getDb().customer.findUnique({ where: { email: value } });
+    if (/[a-z_]/.test(value) && USERNAME_PATTERN.test(value)) return getDb().customer.findUnique({ where: { username: value } });
     const key = phoneKey(value);
     return key ? getDb().customer.findUnique({ where: { phoneKey: key } }) : Promise.resolve(null);
+  },
+
+  async usernameTaken(username: string, exceptId?: string): Promise<boolean> {
+    const found = await getDb().customer.findUnique({ where: { username }, select: { id: true } });
+    return Boolean(found && found.id !== exceptId);
   },
 
   create(data: Prisma.CustomerCreateInput): Promise<Customer> {
@@ -20,6 +35,14 @@ export const customersRepository = {
 
   update(id: string, data: Prisma.CustomerUpdateInput): Promise<Customer> {
     return getDb().customer.update({ where: { id }, data });
+  },
+
+  async claimGuestOrders(customerId: string, email: string): Promise<number> {
+    const result = await getDb().order.updateMany({
+      where: { customerId: null, customerEmail: email.trim().toLowerCase() },
+      data: { customerId },
+    });
+    return result.count;
   },
 
   listAddresses(customerId: string): Promise<CustomerAddress[]> {

@@ -31,10 +31,21 @@ export const createOrderSchema = z
         z.object({
           itemId: z.string().trim().min(1).max(64),
           quantity: z.number().int().min(1).max(50),
+          options: z
+            .array(
+              z.object({
+                optionId: z.string().trim().min(1).max(40),
+                choiceIds: z.array(z.string().trim().min(1).max(40)).max(10),
+              })
+            )
+            .max(10)
+            .optional(),
         })
       )
       .min(1, 'Add at least one item.')
       .max(30, 'That is too many different items for one order.'),
+    paymentMethod: z.enum(['PAY_ON_DELIVERY', 'ONLINE']).default('PAY_ON_DELIVERY'),
+    deliveryArea: z.enum(['ijebu-ode', 'ijagun']).optional(),
     website: z.string().max(200).optional(),
   })
   .superRefine((value, context) => {
@@ -56,5 +67,7 @@ export const statusUpdateSchema = z
       context.addIssue({ code: 'custom', path: ['reason'], message: 'Tell the customer why.' });
     }
   });
+
+export const customerCancelSchema = z.object({ reason: optionalText(200) });
 
 export const orderScopeSchema = z.enum(['active', 'history']).default('active');
