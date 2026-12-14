@@ -16,19 +16,16 @@ export const adminOverviewService = {
   async get() {
     const now = new Date();
     const db = getDb();
-    const [today, week, month, liveVendors, totalVendors, customers, activeOrders, pendingApplications, openTickets, pendingPayouts] =
-      await Promise.all([
-        totals(startOfLagosDay(now)),
-        totals(startOfLagosDay(now, 6)),
-        totals(startOfLagosDay(now, 29)),
-        db.vendor.count({ where: { published: true, suspended: false, passwordHash: { not: null } } }),
-        db.vendor.count(),
-        db.customer.count(),
-        db.order.count({ where: { status: { in: ['PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY'] } } }),
-        db.waitlistEntry.count({ where: { type: 'VENDOR', status: 'PENDING_REVIEW' } }),
-        db.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
-        db.payout.aggregate({ where: { status: 'PENDING' }, _sum: { net: true }, _count: { _all: true } }),
-      ]);
+    const today = await totals(startOfLagosDay(now));
+    const week = await totals(startOfLagosDay(now, 6));
+    const month = await totals(startOfLagosDay(now, 29));
+    const liveVendors = await db.vendor.count({ where: { published: true, suspended: false, passwordHash: { not: null } } });
+    const totalVendors = await db.vendor.count();
+    const customers = await db.customer.count();
+    const activeOrders = await db.order.count({ where: { status: { in: ['PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY'] } } });
+    const pendingApplications = await db.waitlistEntry.count({ where: { type: 'VENDOR', status: 'PENDING_REVIEW' } });
+    const openTickets = await db.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
+    const pendingPayouts = await db.payout.aggregate({ where: { status: 'PENDING' }, _sum: { net: true }, _count: { _all: true } });
     return {
       today,
       week,
