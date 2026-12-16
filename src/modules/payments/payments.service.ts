@@ -99,7 +99,7 @@ export const paymentsService = {
       ? await flutterwave.verifyTransaction(transactionId)
       : await flutterwave.verifyByReference(latest.reference);
     if (transaction.reference !== latest.reference && !(await getDb().payment.findUnique({ where: { reference: transaction.reference } }))) {
-      throw new ValidationError('This payment does not belong to the order.');
+      throw new ValidationError('We could not match this payment to your order. Contact CHOP support if you were charged.');
     }
     const settled = (await settle(transaction.reference, transaction)) ?? order;
     return { order: toPublicOrder(settled, settled.vendor) };

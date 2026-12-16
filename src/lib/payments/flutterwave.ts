@@ -38,7 +38,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const data = (await response.json().catch(() => null)) as { status?: string; message?: string; data?: unknown } | null;
   if (!response.ok || !data || data.status !== 'success') {
     console.error('[payments] Flutterwave error.', response.status, data?.message);
-    throw new ServiceUnavailableError('The payment provider did not respond. Please try again.');
+    throw new ServiceUnavailableError('We could not reach the payment service. Please try again.');
   }
   return data.data as T;
 }

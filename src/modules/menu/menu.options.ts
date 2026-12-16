@@ -15,7 +15,7 @@ const optionSchema = z
     maxSelections: z.number().int().min(1).max(10).default(1),
     choices: z.array(choiceSchema).min(1, 'Add at least one choice.').max(20),
   })
-  .refine((option) => option.maxSelections <= option.choices.length, 'Max selections cannot exceed the number of choices.');
+  .refine((option) => option.maxSelections <= option.choices.length, 'Customers cannot pick more than the number of choices you added.');
 
 export const menuOptionsSchema = z.array(optionSchema).max(10, 'Up to 10 options per item.');
 

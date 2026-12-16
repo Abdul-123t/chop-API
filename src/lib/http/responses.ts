@@ -21,7 +21,7 @@ export function errorResponse(error: unknown): Response {
     {
       success: false,
       code: 'service_unavailable',
-      message: 'Service is temporarily unavailable. Please try again shortly.',
+      message: 'Something went wrong on our side. Please try again in a moment.',
     },
     { status: 503 }
   );

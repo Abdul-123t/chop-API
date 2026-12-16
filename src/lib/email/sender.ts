@@ -21,7 +21,7 @@ export function getEmailSender(): EmailSender | null {
 
 export function requireEmailSender(): EmailSender {
   const configured = getEmailSender();
-  if (!configured) throw new ServiceUnavailableError('Email sending is not configured on the server.');
+  if (!configured) throw new ServiceUnavailableError('We cannot send emails right now. Please try again later.');
   return configured;
 }
 

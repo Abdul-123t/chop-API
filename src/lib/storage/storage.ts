@@ -69,7 +69,7 @@ export function getStorage(): ObjectStorage | null {
 
 export function requireStorage(): ObjectStorage {
   const configured = getStorage();
-  if (!configured) throw new ServiceUnavailableError('Image uploads are not configured on the server.');
+  if (!configured) throw new ServiceUnavailableError('Photos cannot be uploaded right now. Please try again later.');
   return configured;
 }
 

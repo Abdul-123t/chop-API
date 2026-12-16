@@ -16,7 +16,7 @@ export async function readJson(request: Request, maxBytes = DEFAULT_MAX_BODY_BYT
   try {
     return JSON.parse(text);
   } catch {
-    throw new ValidationError('Request body must be valid JSON.');
+    throw new ValidationError('Something went wrong. Please refresh the page and try again.');
   }
 }
 

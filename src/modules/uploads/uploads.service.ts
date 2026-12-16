@@ -22,7 +22,7 @@ async function readFile(request: Request): Promise<{ kind: z.infer<typeof kindSc
   try {
     form = await request.formData();
   } catch {
-    throw new ValidationError('Send the photo as a file upload.');
+    throw new ValidationError('Choose a photo to upload.');
   }
 
   const kind = parseWith(kindSchema, form.get('kind'));

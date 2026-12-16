@@ -41,12 +41,12 @@ export class RateLimitError extends AppError {
 
 export class PayloadTooLargeError extends AppError {
   constructor() {
-    super(413, 'payload_too_large', 'Request is too large.');
+    super(413, 'payload_too_large', 'That is too large to send. Try something smaller.');
   }
 }
 
 export class ServiceUnavailableError extends AppError {
-  constructor(message = 'Service is temporarily unavailable. Please try again shortly.') {
+  constructor(message = 'Something went wrong on our side. Please try again in a moment.') {
     super(503, 'service_unavailable', message);
   }
 }
