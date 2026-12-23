@@ -77,7 +77,7 @@ export const paymentsService = {
       amount: order.total,
       redirectUrl: `${env.FRONTEND_URL}/order/${order.id}?payment=return`,
       customer: {
-        email: order.customerEmail ?? `${order.code.toLowerCase()}@orders.chop.ng`,
+        email: order.customerEmail ?? `${order.code.toLowerCase()}@orders.chopp.com.ng`,
         name: order.customerName,
         phone: order.customerPhone,
       },
@@ -98,7 +98,8 @@ export const paymentsService = {
     const transaction = transactionId
       ? await flutterwave.verifyTransaction(transactionId)
       : await flutterwave.verifyByReference(latest.reference);
-    if (transaction.reference !== latest.reference && !(await getDb().payment.findUnique({ where: { reference: transaction.reference } }))) {
+    const owned = await getDb().payment.findFirst({ where: { orderId: order.id, reference: transaction.reference } });
+    if (!owned) {
       throw new ValidationError('We could not match this payment to your order. Contact CHOP support if you were charged.');
     }
     const settled = (await settle(transaction.reference, transaction)) ?? order;
