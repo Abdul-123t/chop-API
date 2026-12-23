@@ -10,7 +10,8 @@ export const updateSubscriberSchema = z
   .object({
     status: z.enum(['REGISTERED', 'PENDING_REVIEW', 'APPROVED', 'REJECTED']).optional(),
     adminNotes: z.string().trim().max(5000).optional(),
+    feedback: z.string().trim().max(500, 'Keep the message under 500 characters.').optional(),
   })
-  .refine((value) => value.status !== undefined || value.adminNotes !== undefined, 'Nothing to update.');
+  .refine((value) => value.status !== undefined || value.adminNotes !== undefined || value.feedback !== undefined, 'Nothing to update.');
 
 export type UpdateSubscriberInput = z.output<typeof updateSubscriberSchema>;

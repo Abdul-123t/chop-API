@@ -37,6 +37,7 @@ export const applicationStatusService = {
         status: STATUS[entry.status],
         submittedAt: entry.createdAt.toISOString(),
         accountReady: Boolean(entry.account),
+        feedback: entry.applicantFeedback ?? '',
       },
     };
   },

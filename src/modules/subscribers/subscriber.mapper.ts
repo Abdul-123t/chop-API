@@ -33,6 +33,7 @@ export function toSubscriber(entry: EntryWithVendor, unsubscribed: ReadonlySet<s
     interests: entry.interests,
     status: entry.status,
     adminNotes: entry.adminNotes ?? '',
+    feedback: entry.applicantFeedback ?? '',
     joinedAt: entry.createdAt.toISOString(),
     reviewedAt: entry.reviewedAt?.toISOString() ?? '',
     subscribed: !email || !unsubscribed.has(email.toLowerCase()),

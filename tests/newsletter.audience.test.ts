@@ -14,6 +14,7 @@ const make = (overrides: Partial<Subscriber>): Subscriber => ({
   interests: [],
   status: 'REGISTERED',
   adminNotes: '',
+  feedback: '',
   joinedAt: '',
   reviewedAt: '',
   subscribed: true,

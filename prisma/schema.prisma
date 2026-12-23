@@ -31,6 +31,7 @@ model WaitlistEntry {
   interests  String[]
   status     EntryStatus
   adminNotes String?
+  applicantFeedback String?
   source     String         @default("website")
   consentAt  DateTime
   reviewedAt DateTime?

@@ -29,6 +29,7 @@ export interface Subscriber {
   interests: string[];
   status: SubscriberStatus;
   adminNotes: string;
+  feedback: string;
   joinedAt: string;
   reviewedAt: string;
   subscribed: boolean;

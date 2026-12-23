@@ -20,10 +20,11 @@ export const subscribersService = {
 
   async update(rawId: string, input: unknown) {
     const id = parseWith(subscriberIdSchema, rawId);
-    const { status, adminNotes } = parseWith(updateSubscriberSchema, input);
+    const { status, adminNotes, feedback } = parseWith(updateSubscriberSchema, input);
     const subscriber = await subscribersRepository.update(id, {
       ...(status ? { status, reviewedAt: new Date() } : {}),
       ...(adminNotes !== undefined ? { adminNotes: adminNotes || null } : {}),
+      ...(feedback !== undefined ? { applicantFeedback: feedback || null } : {}),
     });
     if (!subscriber) throw new NotFoundError();
     await publishAdminEvent('entry.updated', id);

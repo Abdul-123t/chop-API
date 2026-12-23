@@ -15,6 +15,7 @@ const base: EntryWithVendor = {
   interests: ['Lunch'],
   status: 'REGISTERED',
   adminNotes: null,
+  applicantFeedback: null,
   source: 'website',
   consentAt: new Date('2026-11-15T10:00:00Z'),
   reviewedAt: null,
