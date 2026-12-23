@@ -19,6 +19,7 @@ import {
 import { ACTIVE_STATUSES, CLOSED_STATUSES, canTransition, isClosed } from '@/modules/orders/order.status';
 import type { VendorOverview } from '@/modules/orders/order.types';
 import { ordersRepository } from '@/modules/orders/orders.repository';
+import { refundClosedOrder } from '@/modules/payments/refunds';
 import { settingsService } from '@/modules/settings/settings.service';
 import { slugSchema } from '@/modules/vendors/vendor.schema';
 import { vendorsRepository } from '@/modules/vendors/vendors.repository';
@@ -119,6 +120,7 @@ export const ordersService = {
       ...(update.status === 'COMPLETED' && order.paymentMethod === 'PAY_ON_DELIVERY' ? { paymentStatus: 'PAID', paidAt: now } : {}),
     });
     if (!updated) throw new ValidationError('This order has already moved on. Refresh to see its latest status.');
+    if (isClosed(update.status) && (await refundClosedOrder(updated.id))) updated.paymentStatus = 'REFUNDED';
 
     await publishVendorEvent(vendor.id, 'order.updated', updated.id);
     await publishAdminEvent('orders.changed', updated.id);
@@ -152,6 +154,7 @@ export const ordersService = {
       ...(order.status === 'AWAITING_PAYMENT' ? { paymentStatus: 'FAILED' } : {}),
     });
     if (!updated) throw new ForbiddenError('The vendor has already responded. Refresh to see the latest status.');
+    if (await refundClosedOrder(updated.id)) updated.paymentStatus = 'REFUNDED';
     if (order.status === 'PENDING') await publishVendorEvent(order.vendorId, 'order.updated', order.id);
     await publishAdminEvent('orders.changed', order.id);
     return toPublicOrder(updated, order.vendor);

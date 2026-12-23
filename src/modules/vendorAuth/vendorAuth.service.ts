@@ -16,6 +16,8 @@ import {
 import { issueVendorSession, readVendorSession, readVendorSetup } from '@/modules/vendorAuth/vendor.tokens';
 
 const loginLimiter = createRateLimiter(15 * 60 * 1000, 8);
+const accountLimiter = createRateLimiter(15 * 60 * 1000, 15);
+const forgotAccountLimiter = createRateLimiter(60 * 60 * 1000, 3);
 const forgotLimiter = createRateLimiter(60 * 60 * 1000, 5);
 const setupLimiter = createRateLimiter(15 * 60 * 1000, 20);
 const DECOY_HASH = hashPassword('decoy-password-for-timing');
@@ -49,6 +51,7 @@ export const vendorAuthService = {
   async login(input: unknown, clientIp: string) {
     const { identifier, password } = parseWith(vendorLoginSchema, input);
     loginLimiter.enforce(`${clientIp}:${identifier.toLowerCase()}`);
+    accountLimiter.enforce(identifier.toLowerCase());
     const vendor = await vendorsRepository.findByIdentifier(identifier);
     const matches = verifyPassword(password, vendor?.passwordHash ?? DECOY_HASH);
     if (!vendor || !vendor.passwordHash || !matches) {
@@ -90,6 +93,7 @@ export const vendorAuthService = {
   async forgot(input: unknown, clientIp: string) {
     const { identifier } = parseWith(vendorForgotSchema, input);
     forgotLimiter.enforce(clientIp);
+    forgotAccountLimiter.enforce(identifier.toLowerCase());
     const vendor = await vendorsRepository.findByIdentifier(identifier);
     if (vendor?.email && !vendor.suspended) {
       try {

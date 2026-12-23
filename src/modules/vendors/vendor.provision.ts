@@ -52,6 +52,7 @@ async function requireVendor(idInput: string): Promise<Vendor> {
 
 async function announce(vendor: Vendor) {
   if (vendor.entryId) await publishAdminEvent('entry.updated', vendor.entryId);
+  await publishAdminEvent('vendors.changed', vendor.id);
 }
 
 export const vendorProvisioning = {
@@ -94,6 +95,7 @@ export const vendorProvisioning = {
     if (!updated) throw new NotFoundError('Vendor account not found.');
     await announce(updated);
     await publishVendorEvent(updated.id, 'vendor.updated');
+    await publishAdminEvent('vendors.changed', updated.id);
     return { account: toAccountSummary(updated) };
   },
 };

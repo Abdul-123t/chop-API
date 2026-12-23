@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { config } from 'dotenv';
 import pg from 'pg';
+import { hardenAccess } from './harden-access.ts';
 
 config({ path: ['.env.local', '.env'], quiet: true });
 
@@ -36,10 +37,7 @@ async function main() {
     const done = new Set(applied.rows.map((row) => row.migration_name));
     const pending = listMigrations().filter((migration) => !done.has(migration.name));
 
-    if (pending.length === 0) {
-      console.log('Database is up to date.');
-      return;
-    }
+    if (pending.length === 0) console.log('Database is up to date.');
 
     for (const migration of pending) {
       const startedAt = new Date();
@@ -58,6 +56,8 @@ async function main() {
         throw new Error(`${migration.name} failed and was rolled back: ${error instanceof Error ? error.message : error}`);
       }
     }
+
+    await hardenAccess(client, SCHEMA);
   } finally {
     await client.end();
   }

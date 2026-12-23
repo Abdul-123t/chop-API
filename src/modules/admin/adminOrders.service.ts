@@ -10,6 +10,7 @@ import { notifyCustomerOfUpdate } from '@/modules/orders/order.notifications';
 import { orderIdSchema } from '@/modules/orders/order.schema';
 import { isClosed } from '@/modules/orders/order.status';
 import { paymentsService } from '@/modules/payments/payments.service';
+import { refundClosedOrder, REFUND_DUE_WHERE } from '@/modules/payments/refunds';
 
 const STATUSES: OrderStatus[] = ['AWAITING_PAYMENT', 'PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY', 'COMPLETED', 'REJECTED', 'CANCELLED'];
 
@@ -40,6 +41,7 @@ export const adminOrdersService = {
     const where: Prisma.OrderWhereInput = {
       ...(status && STATUSES.includes(status as OrderStatus) ? { status: status as OrderStatus } : {}),
       ...(status === 'active' ? { status: { in: ['PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY'] } } : {}),
+      ...(status === 'refund_due' ? REFUND_DUE_WHERE : {}),
       ...(vendorId ? { vendorId } : {}),
       ...(q
         ? {
@@ -64,11 +66,12 @@ export const adminOrdersService = {
 
     if (action.action === 'cancel') {
       if (isClosed(order.status)) throw new ValidationError('This order is already closed.');
-      const updated = await getDb().order.update({
+      await getDb().order.update({
         where: { id },
         data: { status: 'CANCELLED', reason: `Cancelled by CHOP: ${action.reason}`, closedAt: new Date() },
-        include: WITH,
       });
+      await refundClosedOrder(id);
+      const updated = await getDb().order.findUniqueOrThrow({ where: { id }, include: WITH });
       await publishVendorEvent(order.vendorId, 'order.updated', id);
       await publishAdminEvent('orders.changed', id);
       await notifyCustomerOfUpdate(updated, updated.vendor);

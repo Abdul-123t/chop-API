@@ -1,6 +1,6 @@
 import type { Prisma, Vendor } from '@/generated/prisma/client';
 import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
-import { publishVendorEvent } from '@/lib/realtime/publish';
+import { publishAdminEvent, publishVendorEvent } from '@/lib/realtime/publish';
 import { removeStoredUrls } from '@/lib/storage/storage';
 import { parseWith } from '@/lib/validation';
 import { toVendorProfile } from '@/modules/vendors/vendor.mapper';
@@ -47,6 +47,7 @@ export const vendorsService = {
     ];
     await removeStoredUrls(removed);
     await publishVendorEvent(vendor.id, 'vendor.updated');
+    await publishAdminEvent('vendors.changed', vendor.id);
     return describe(updated);
   },
 
@@ -56,6 +57,7 @@ export const vendorsService = {
     if (!updated) throw new NotFoundError('Vendor account not found.');
     await removeStoredUrls([previous]);
     await publishVendorEvent(vendor.id, 'vendor.updated');
+    await publishAdminEvent('vendors.changed', vendor.id);
     return describe(updated);
   },
 };

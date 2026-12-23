@@ -8,6 +8,7 @@ import { publishAdminEvent } from '@/lib/realtime/publish';
 import { parseWith } from '@/lib/validation';
 import { toPublicOrder } from '@/modules/orders/order.mapper';
 import { orderIdSchema } from '@/modules/orders/order.schema';
+import { refundPayment } from '@/modules/payments/refunds';
 import { announceNewOrder } from '@/modules/orders/orders.service';
 import { z } from 'zod';
 
@@ -95,9 +96,11 @@ export const paymentsService = {
     const { transactionId } = parseWith(verifySchema, input ?? {});
     const latest = await getDb().payment.findFirst({ where: { orderId: order.id }, orderBy: { createdAt: 'desc' } });
     if (!latest) return { order: toPublicOrder(order, order.vendor) };
-    const transaction = transactionId
-      ? await flutterwave.verifyTransaction(transactionId)
-      : await flutterwave.verifyByReference(latest.reference);
+    const transaction = await (transactionId
+      ? flutterwave.verifyTransaction(transactionId)
+      : flutterwave.verifyByReference(latest.reference)
+    ).catch(() => null);
+    if (!transaction) return { order: toPublicOrder(order, order.vendor) };
     const owned = await getDb().payment.findFirst({ where: { orderId: order.id, reference: transaction.reference } });
     if (!owned) {
       throw new ValidationError('We could not match this payment to your order. Contact CHOP support if you were charged.');
@@ -111,16 +114,12 @@ export const paymentsService = {
     const body = (await request.json().catch(() => null)) as { data?: { id?: number | string; tx_ref?: string } } | null;
     const transactionId = body?.data?.id;
     if (!transactionId) return { accepted: true };
-    const transaction = await flutterwave.verifyTransaction(String(transactionId));
-    await settle(transaction.reference, transaction);
+    const transaction = await flutterwave.verifyTransaction(String(transactionId)).catch(() => null);
+    if (transaction) await settle(transaction.reference, transaction);
     return { accepted: true };
   },
 
-  async refund(orderId: string, amount?: number) {
-    const payment = await getDb().payment.findFirst({ where: { orderId, status: 'PAID' }, orderBy: { createdAt: 'desc' } });
-    if (!payment?.transactionId) return false;
-    await flutterwave.refund(payment.transactionId, amount ?? payment.amount);
-    await getDb().payment.update({ where: { id: payment.id }, data: { status: 'REFUNDED' } });
-    return true;
+  refund(orderId: string, amount?: number) {
+    return refundPayment(orderId, amount);
   },
 };

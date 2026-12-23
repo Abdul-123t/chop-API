@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { isUniqueViolation } from '@/lib/db/errors';
 import { getDb } from '@/lib/db/client';
-import { ConflictError, ForbiddenError, NotFoundError } from '@/lib/errors';
-import { generatePassword, hashPassword } from '@/lib/security/password';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors';
+import { generatePassword, hashPassword, verifyPassword } from '@/lib/security/password';
 import { parseWith } from '@/lib/validation';
 import type { AdminSession } from '@/modules/auth/auth.schema';
 
@@ -11,6 +11,16 @@ const createSchema = z.object({
   name: z.string().trim().max(80).optional(),
 });
 const idSchema = z.string().trim().min(1).max(64);
+const WEAK = new Set(['12345678', '123456789', '1234567890', 'password', 'password1', 'qwerty123', 'chop1234', 'admin123', '11111111']);
+const passwordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password.').max(200),
+  newPassword: z
+    .string()
+    .min(10, 'Use at least 10 characters.')
+    .max(200, 'Password is too long.')
+    .refine((value) => /[a-z]/i.test(value) && /\d/.test(value), 'Use letters and at least one number.')
+    .refine((value) => !WEAK.has(value.toLowerCase()), 'That password is too easy to guess.'),
+});
 
 export const adminUsersService = {
   async list() {
@@ -42,6 +52,17 @@ export const adminUsersService = {
     const admin = await getDb().adminUser.update({ where: { id }, data: { passwordHash: hashPassword(password) } }).catch(() => null);
     if (!admin) throw new NotFoundError('Admin not found.');
     return { temporaryPassword: password };
+  },
+
+  async changeOwnPassword(session: AdminSession, input: unknown) {
+    const { currentPassword, newPassword } = parseWith(passwordSchema, input);
+    const admin = await getDb().adminUser.findUnique({ where: { id: session.id } });
+    if (!admin || !verifyPassword(currentPassword, admin.passwordHash)) {
+      throw new ValidationError('Your current password is incorrect.', [{ path: 'currentPassword', message: 'Incorrect password.' }]);
+    }
+    if (currentPassword === newPassword) throw new ValidationError('Choose a different password from your current one.');
+    await getDb().adminUser.update({ where: { id: admin.id }, data: { passwordHash: hashPassword(newPassword) } });
+    return { changed: true };
   },
 
   async remove(idInput: string, session: AdminSession) {

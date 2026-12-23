@@ -8,12 +8,14 @@ import { loginSchema, type AdminSession } from '@/modules/auth/auth.schema';
 import { issueSessionToken, readSessionToken } from '@/modules/auth/session.token';
 
 const loginLimiter = createRateLimiter(15 * 60 * 1000, 5);
+const accountLimiter = createRateLimiter(15 * 60 * 1000, 8);
 const DECOY_HASH = hashPassword('decoy-password-for-timing');
 
 export const authService = {
   async login(input: unknown, clientIp: string) {
     loginLimiter.enforce(clientIp);
     const { email, password } = parseWith(loginSchema, input);
+    accountLimiter.enforce(email.toLowerCase());
     const admin = await adminsRepository.findByEmail(email);
     const passwordMatches = verifyPassword(password, admin?.passwordHash ?? DECOY_HASH);
     if (!admin || !passwordMatches) throw new UnauthorizedError('Incorrect email or password.');

@@ -1,5 +1,6 @@
 import { getDb } from '@/lib/db/client';
 import { startOfLagosDay } from '@/modules/orders/order.clock';
+import { REFUND_DUE_WHERE } from '@/modules/payments/refunds';
 
 const COUNTED = { notIn: ['REJECTED', 'CANCELLED', 'AWAITING_PAYMENT'] as Array<'REJECTED' | 'CANCELLED' | 'AWAITING_PAYMENT'> };
 
@@ -25,6 +26,7 @@ export const adminOverviewService = {
     const activeOrders = await db.order.count({ where: { status: { in: ['PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY'] } } });
     const pendingApplications = await db.waitlistEntry.count({ where: { type: 'VENDOR', status: 'PENDING_REVIEW' } });
     const openTickets = await db.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } });
+    const refundsDue = await db.order.count({ where: REFUND_DUE_WHERE });
     const pendingPayouts = await db.payout.aggregate({ where: { status: 'PENDING' }, _sum: { net: true }, _count: { _all: true } });
     return {
       today,
@@ -35,6 +37,7 @@ export const adminOverviewService = {
       activeOrders,
       pendingApplications,
       openTickets,
+      refundsDue,
       pendingPayouts: { count: pendingPayouts._count._all, amount: pendingPayouts._sum.net ?? 0 },
     };
   },

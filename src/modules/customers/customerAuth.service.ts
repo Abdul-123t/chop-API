@@ -5,6 +5,7 @@ import { getEmailSender } from '@/lib/email/sender';
 import { customerResetEmail } from '@/lib/email/templates/customerReset';
 import { customerVerifyEmail } from '@/lib/email/templates/customerVerify';
 import { ConflictError, ForbiddenError, UnauthorizedError, ValidationError } from '@/lib/errors';
+import { publishAdminEvent } from '@/lib/realtime/publish';
 import { hashPassword, verifyPassword } from '@/lib/security/password';
 import { createRateLimiter } from '@/lib/security/rateLimit';
 import { parseWith } from '@/lib/validation';
@@ -32,6 +33,8 @@ import { firstName, phoneKey } from '@/modules/waitlist/waitlist.mapper';
 
 const registerLimiter = createRateLimiter(60 * 60 * 1000, 10);
 const loginLimiter = createRateLimiter(15 * 60 * 1000, 10);
+const accountLimiter = createRateLimiter(15 * 60 * 1000, 15);
+const forgotAccountLimiter = createRateLimiter(60 * 60 * 1000, 3);
 const forgotLimiter = createRateLimiter(60 * 60 * 1000, 5);
 const verifyLimiter = createRateLimiter(60 * 60 * 1000, 5);
 const usernameLimiter = createRateLimiter(60 * 1000, 30);
@@ -97,12 +100,14 @@ export const customerAuthService = {
       conflict(error);
     }
     await sendVerification(customer);
+    await publishAdminEvent('customers.changed', customer.id);
     return { ...sessionFor(customer), requiresEmailVerification: false };
   },
 
   async login(input: unknown, clientIp: string) {
     const { identifier, password } = parseWith(customerLoginSchema, input);
     loginLimiter.enforce(`${clientIp}:${identifier.toLowerCase()}`);
+    accountLimiter.enforce(identifier.toLowerCase());
     const customer = await customersRepository.findByIdentifier(identifier);
     const matches = verifyPassword(password, customer?.passwordHash ?? DECOY_HASH);
     if (!customer || !customer.passwordHash || !matches) {
@@ -192,6 +197,7 @@ export const customerAuthService = {
   async forgot(input: unknown, clientIp: string) {
     const { identifier } = parseWith(customerForgotSchema, input);
     forgotLimiter.enforce(clientIp);
+    forgotAccountLimiter.enforce(identifier.toLowerCase());
     const customer = await customersRepository.findByIdentifier(identifier);
     const sender = getEmailSender();
     if (customer?.email && sender && !customer.suspended) {
