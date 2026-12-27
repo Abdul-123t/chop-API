@@ -23,7 +23,7 @@
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "postinstall": "node prisma/generate.mjs",
+    "postinstall": "node -e \"require('node:fs').existsSync('prisma/generate.mjs')&&import('./prisma/generate.mjs')\"",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
